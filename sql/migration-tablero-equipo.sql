@@ -15,6 +15,7 @@
 -- Solo para el equipo (admin, asesores, agentes). No expone dinero, teléfonos ni
 -- datos de clientes: cada asesor puede ver el ranking sin ver la cartera de otros.
 -- Se puede ejecutar más de una vez.
+-- Las comparaciones de ids van como texto: en producción citas.lead_id y otras son TEXT.
 -- =============================================================================
 
 CREATE OR REPLACE FUNCTION public.tablero_equipo(p_desde timestamptz, p_hasta timestamptz)
@@ -49,9 +50,9 @@ BEGIN
           AND COALESCE(u.activo, true)
     ),
     mis_leads AS (   -- todos los leads de cada asesor (para contactos y visitas)
-        SELECT e.id AS asesor, l.id AS lead_id, l.created_at, l.primera_respuesta_at
+        SELECT e.id AS asesor, l.id::text AS lead_id, l.created_at, l.primera_respuesta_at
         FROM equipo e
-        JOIN public.leads l ON (l.agente_id = e.id OR l.asesor_id = e.idt)
+        JOIN public.leads l ON (l.agente_id::text = e.idt OR l.asesor_id::text = e.idt)
     ),
     l_agg AS (
         SELECT asesor,
@@ -67,7 +68,7 @@ BEGIN
     a_agg AS (
         SELECT ml.asesor, count(*)::int AS contactos
         FROM mis_leads ml
-        JOIN public.lead_actividades a ON a.lead_id = ml.lead_id
+        JOIN public.lead_actividades a ON a.lead_id::text = ml.lead_id
         WHERE a.created_at >= p_desde AND a.created_at < p_hasta
         GROUP BY ml.asesor
     ),
@@ -75,10 +76,10 @@ BEGIN
         SELECT e.id AS asesor, count(DISTINCT c.id)::int AS visitas
         FROM equipo e
         JOIN public.citas c ON (
-              c.agente_id = e.id
-           OR c.lead_id IN (SELECT ml.lead_id FROM mis_leads ml WHERE ml.asesor = e.id)
+              c.agente_id::text = e.idt
+           OR c.lead_id::text IN (SELECT ml.lead_id FROM mis_leads ml WHERE ml.asesor = e.id)
            OR (c.agente_id IS NULL AND c.lead_id IS NULL AND lower(COALESCE(c.asesor_nombre, '')) = lower(e.nombre)))
-        WHERE c.fecha >= p_desde::date AND c.fecha < p_hasta::date
+        WHERE c.fecha::date >= p_desde::date AND c.fecha::date < p_hasta::date
           AND COALESCE(c.estado, '') NOT ILIKE 'cancel%'
         GROUP BY e.id
     ),
@@ -91,9 +92,9 @@ BEGIN
         GROUP BY e.id
     ),
     z_agg AS (
-        SELECT z.asesor_id AS asesor, count(*)::int AS cierres
+        SELECT z.asesor_id::text AS asesor, count(*)::int AS cierres
         FROM public.cierres_ventas z
-        WHERE z.fecha_cierre >= p_desde::date AND z.fecha_cierre < p_hasta::date
+        WHERE z.fecha_cierre::date >= p_desde::date AND z.fecha_cierre::date < p_hasta::date
         GROUP BY z.asesor_id
     )
     SELECT e.id, e.nombre, e.avatar_url, e.rol,
@@ -105,7 +106,7 @@ BEGIN
     LEFT JOIN a_agg a ON a.asesor = e.id
     LEFT JOIN c_agg c ON c.asesor = e.id
     LEFT JOIN v_agg v ON v.asesor = e.id
-    LEFT JOIN z_agg z ON z.asesor = e.id;
+    LEFT JOIN z_agg z ON z.asesor = e.idt;
 END;
 $$;
 
