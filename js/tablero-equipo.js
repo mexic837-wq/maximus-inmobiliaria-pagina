@@ -56,7 +56,8 @@
         const r = await sb.rpc('tablero_equipo', { p_desde: ini.toISOString(), p_hasta: fin.toISOString() });
         if (r.error) {
             const msg = String(r.error.message || '');
-            if (/does not exist|Could not find the function|schema cache/i.test(msg)) return { error: 'sin-sql' };
+            // Solo «falta el SQL» si la función no existe; cualquier otro error se muestra tal cual
+            if (r.error.code === 'PGRST202' || /function public.tablero_equipo.*does not exist|Could not find the function public.tablero_equipo/i.test(msg)) return { error: 'sin-sql' };
             if (/Solo el equipo/i.test(msg) || r.error.code === '42501') return { error: 'sin-permiso' };
             return { error: msg || 'error' };
         }
@@ -85,7 +86,7 @@
             'sin-permiso': ['Inicia sesión con tu cuenta del equipo', 'El tablero solo se ve con una sesión real de asesor o administrador.'],
             'sin-conexion': ['Sin conexión con la base de datos', 'Revisa tu conexión y pulsa Actualizar.']
         };
-        const [t, d] = textos[tipo] || ['No se pudo cargar el tablero', tipo];
+        const [t, d] = textos[tipo] || ['No se pudo cargar el tablero', 'Detalle para el administrador: ' + tipo];
         cont.innerHTML = `<div class="bg-white dark:bg-[#0A1F1B] rounded-3xl border border-gray-100 dark:border-emerald-950/60 p-10 text-center">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl"><i class="ph-fill ph-warning-circle"></i></div>
             <p class="mt-3 text-lg font-extrabold text-maximus-dark dark:text-white">${esc(t)}</p>
