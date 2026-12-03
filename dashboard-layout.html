@@ -57,7 +57,8 @@
     <script src="js/favoritos.js?v=1.2"></script>
     <script src="js/bandeja-leads.js?v=1.1"></script>
     <script src="js/hoy-te-toca.js?v=1.0"></script>
-    <script src="js/tour-asesor.js?v=1.0"></script>
+    <script src="js/tour-asesor.js?v=1.1"></script>
+    <script src="js/tablero-equipo.js?v=1.0"></script>
     <script src="js/dialogo.js?v=1.2"></script>
     <script src="js/crm-rapido.js?v=1.0"></script>
     <script src="js/aviso-demo.js?v=1.2"></script>
@@ -1357,6 +1358,13 @@
                     <i class="ph ph-calendar-check text-xl flex-shrink-0"></i>
                     <span class="sidebar-label">Agenda</span>
                     <span class="sidebar-tooltip">Agenda de visitas</span>
+                </a>
+
+                <!-- Tablero semanal del equipo (js/tablero-equipo.js) -->
+                <a href="#" id="nav-tablero-equipo" data-target="view-tablero-equipo" class="nav-link staff-only text-gray-500 hover:bg-gray-50 hover:text-maximus-dark flex items-center gap-3 px-4 py-3.5 text-[15px] font-semibold rounded-2xl transition-all relative group" title="Tablero del equipo">
+                    <i class="ph ph-trophy text-xl flex-shrink-0"></i>
+                    <span class="sidebar-label">Tablero del equipo</span>
+                    <span class="sidebar-tooltip">Tablero del equipo</span>
                 </a>
 
 
@@ -2977,6 +2985,26 @@
                     <h2 class="text-sm font-extrabold text-gray-700 dark:text-gray-200 px-1">Respondidos hoy</h2>
                     <div id="bandeja-respondidos" class="grid gap-2 sm:grid-cols-2"></div>
                 </div>
+            </section>
+
+            <!-- TABLERO SEMANAL DEL EQUIPO: ranking por actividad (js/tablero-equipo.js + sql/migration-tablero-equipo.sql) -->
+            <section id="view-tablero-equipo" class="view-section max-w-[1100px] mx-auto space-y-5 pb-10">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-maximus-dark dark:text-white tracking-tight">Tablero del equipo</h1>
+                        <p id="tablero-subtitulo" class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm font-medium mt-0.5">Quién está moviendo la cartera. Para revisar en la reunión semanal.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        <div class="flex bg-white dark:bg-[#0A1F1B] rounded-full p-1 shadow-sm border border-gray-100 dark:border-emerald-950/60">
+                            <button type="button" data-periodo="semana" class="px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer">Esta semana</button>
+                            <button type="button" data-periodo="pasada" class="px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer">Semana pasada</button>
+                            <button type="button" data-periodo="mes" class="px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer">Este mes</button>
+                        </div>
+                        <button type="button" id="tablero-copiar" class="h-9 px-3.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5b] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"><i class="ph-bold ph-whatsapp-logo"></i> Copiar para WhatsApp</button>
+                        <button type="button" id="tablero-refrescar" class="h-9 w-9 rounded-xl border border-gray-200 dark:border-emerald-900 bg-white dark:bg-[#0A1F1B] text-gray-600 flex items-center justify-center cursor-pointer hover:bg-gray-50" title="Actualizar" aria-label="Actualizar"><i class="ph-bold ph-arrows-clockwise"></i></button>
+                    </div>
+                </div>
+                <div id="tablero-contenido" class="space-y-4"></div>
             </section>
 
             <section id="view-agenda" class="view-section max-w-[1000px] mx-auto space-y-5 pb-10">
@@ -8465,7 +8493,7 @@
                 'view-colecciones', 'view-vendidos', 'view-cotizador', 
                 'view-admin-cargar-inmueble', 'view-admin-cotizador', 
                 'view-admin-config', 'view-admin-equipo-web', 'view-admin-oficinas', 'view-admin-faqs', 'view-tutoriales', 'view-admin-tutoriales',
-                'view-mis-clientes', 'view-agenda',
+                'view-mis-clientes', 'view-agenda', 'view-tablero-equipo',
                 'view-admin-usuarios'
             ];
 
@@ -9689,7 +9717,7 @@
                 'view-colecciones', 'view-vendidos', 'view-cotizador', 
                 'view-admin-cargar-inmueble', 'view-admin-cotizador', 
                 'view-admin-config', 'view-admin-equipo-web', 'view-admin-oficinas', 'view-admin-faqs', 'view-tutoriales', 'view-admin-tutoriales',
-                'view-mis-clientes', 'view-bandeja-leads',
+                'view-mis-clientes', 'view-bandeja-leads', 'view-tablero-equipo',
                 'view-admin-usuarios'
             ];
 
@@ -9876,6 +9904,7 @@
             if (targetId === 'view-mi-asesor' && window.MiAsesor) MiAsesor.cargar();
             if (targetId === 'view-mis-colecciones' && window.ColeccionesCliente) ColeccionesCliente.cargar();
             if (targetId === 'view-bandeja-leads' && window.BandejaLeads) BandejaLeads.cargar();
+            if (targetId === 'view-tablero-equipo' && window.TableroEquipo) TableroEquipo.cargar();
             if (targetId === 'view-favoritos' && window.FavoritosComparador) FavoritosComparador.cargar();
             if (targetId === 'view-admin-usuarios') {
                 if (typeof inicializarAdminUsuarios === 'function') inicializarAdminUsuarios();

@@ -39,6 +39,11 @@
             texto: 'Todas tus visitas ordenadas por día. Agenda desde la ficha del cliente y confirma por WhatsApp el mismo día.'
         },
         {
+            sel: '#nav-tablero-equipo',
+            titulo: 'Tablero del equipo',
+            texto: 'El ranking de la semana: respuestas rápidas, visitas, colecciones y cierres. Solo cuenta lo que registras en el panel, así que regístralo todo.'
+        },
+        {
             sel: '[data-target="view-tutoriales"].nav-link',
             titulo: 'Material informativo',
             texto: 'Guías, formatos y videos cortos del equipo. Si tienes dudas sobre cómo usar algo, empieza por aquí.'
