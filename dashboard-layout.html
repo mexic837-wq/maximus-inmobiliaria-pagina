@@ -1368,12 +1368,6 @@
                 </a>
 
 
-                <!-- Sección Exclusiva para Asesores MAXIMUS y Dirección -->
-                <a href="#" id="nav-historico-asesores" data-target="view-historico-asesores" class="nav-link asesor-maximus-only staff-only text-gray-500 hover:bg-gray-50 hover:text-maximus-dark flex items-center gap-3 px-4 py-3.5 text-[15px] font-semibold rounded-2xl transition-all relative group" title="Histórico de Asesores & Comisiones">
-                    <i class="ph ph-chart-polar text-xl text-emerald-600 flex-shrink-0"></i>
-                    <span class="sidebar-label">Histórico Asesores</span>
-                    <span class="sidebar-tooltip">Histórico Asesores</span>
-                </a>
 
                 <!-- Colecciones para Clientes (Dossiers Personalizados) -->
                 <a href="#" id="nav-colecciones" data-target="view-colecciones" class="nav-link staff-only text-gray-500 hover:bg-gray-50 hover:text-maximus-dark flex items-center gap-3 px-4 py-3.5 text-[15px] font-semibold rounded-2xl transition-all relative group" title="Colecciones para Clientes">
@@ -2989,6 +2983,8 @@
 
             <!-- TABLERO SEMANAL DEL EQUIPO: ranking por actividad (js/tablero-equipo.js + sql/migration-tablero-equipo.sql) -->
             <section id="view-tablero-equipo" class="view-section max-w-[1100px] mx-auto space-y-5 pb-10">
+                <!-- Pestañas: Tablero e Histórico comparten una sola entrada del menú -->
+                <div class="flex w-fit bg-white dark:bg-[#0A1F1B] rounded-full p-1 shadow-sm border border-gray-100 dark:border-emerald-950/60"><button type="button" onclick="activateTab('view-tablero-equipo')" class="px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer flex items-center gap-1.5 bg-maximus-dark text-white shadow-sm" aria-current="page"><i class="ph-bold ph-trophy"></i> Actividad del equipo</button><button type="button" onclick="activateTab('view-historico-asesores')" class="asesor-maximus-only px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer flex items-center gap-1.5 text-gray-500 hover:text-maximus-dark"><i class="ph-bold ph-chart-polar"></i> Cierres y comisiones</button></div>
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
                         <h1 class="text-2xl sm:text-3xl font-extrabold text-maximus-dark dark:text-white tracking-tight">Tablero del equipo</h1>
@@ -3169,6 +3165,8 @@
                  VISTA EXCLUSIVA: REGISTRO HISTÓRICO Y COMISIONES (ASESORES MAXIMUS)
                  ======================================================== -->
             <section id="view-historico-asesores" class="view-section asesor-maximus-only max-w-[1450px] mx-auto space-y-3.5 sm:space-y-4.5 pb-12">
+                <!-- Pestañas: Tablero e Histórico comparten una sola entrada del menú -->
+                <div class="flex w-fit bg-white dark:bg-[#0A1F1B] rounded-full p-1 shadow-sm border border-gray-100 dark:border-emerald-950/60"><button type="button" onclick="activateTab('view-tablero-equipo')" class="px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer flex items-center gap-1.5 text-gray-500 hover:text-maximus-dark"><i class="ph-bold ph-trophy"></i> Actividad del equipo</button><button type="button" onclick="activateTab('view-historico-asesores')" class="asesor-maximus-only px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer flex items-center gap-1.5 bg-maximus-dark text-white shadow-sm" aria-current="page"><i class="ph-bold ph-chart-polar"></i> Cierres y comisiones</button></div>
                 
                 <!-- Encabezado (Espaciado Reducido y Optimizado) -->
                 <div class="-mt-1 sm:-mt-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
@@ -9799,7 +9797,8 @@
             const vistaOrigenEfectiva = vistaOrigenInmueble || localStorage.getItem('maximus_vista_origen_inmueble') || 'view-inmuebles';
             navLinks.forEach(link => {
                 const target = link.getAttribute('data-target');
-                const isMatch = target === targetId || (targetId === 'view-detalle-inmueble' && target === vistaOrigenEfectiva);
+                const isMatch = target === targetId || (targetId === 'view-detalle-inmueble' && target === vistaOrigenEfectiva)
+                    || (targetId === 'view-historico-asesores' && target === 'view-tablero-equipo'); // el histórico vive dentro del Tablero
                 const icon = link.querySelector('i');
 
                 if (isMatch) {
@@ -9825,7 +9824,8 @@
             const clientPills = document.querySelectorAll('#clientDesktopNav .client-nav-pill');
             clientPills.forEach(pill => {
                 const target = pill.getAttribute('data-target');
-                const isMatch = target === targetId || (targetId === 'view-detalle-inmueble' && target === vistaOrigenEfectiva);
+                const isMatch = target === targetId || (targetId === 'view-detalle-inmueble' && target === vistaOrigenEfectiva)
+                    || (targetId === 'view-historico-asesores' && target === 'view-tablero-equipo'); // el histórico vive dentro del Tablero
                 const icon = pill.querySelector('i');
                 if (isMatch) {
                     pill.classList.remove('text-gray-500', 'hover:text-maximus-dark', 'hover:bg-gray-50', 'dark:text-gray-300', 'dark:hover:text-white', 'dark:hover:bg-[#0D2822]');
