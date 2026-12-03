@@ -56,6 +56,8 @@
     <script src="js/qr-maximus.js?v=1.3"></script>
     <script src="js/favoritos.js?v=1.2"></script>
     <script src="js/bandeja-leads.js?v=1.1"></script>
+    <script src="js/hoy-te-toca.js?v=1.0"></script>
+    <script src="js/tour-asesor.js?v=1.0"></script>
     <script src="js/dialogo.js?v=1.2"></script>
     <script src="js/crm-rapido.js?v=1.0"></script>
     <script src="js/aviso-demo.js?v=1.2"></script>
@@ -1750,6 +1752,9 @@
                         <button onclick="setTimePeriod('anio')" data-period="anio" class="time-btn px-3 sm:px-4 py-1 text-xs font-bold text-gray-500 hover:text-maximus-dark rounded-full transition-all">Año</button>
                     </div>
                 </div>
+
+                <!-- HOY TE TOCA: tareas del día del asesor (js/hoy-te-toca.js) -->
+                <div id="hoy-te-toca" class="staff-only space-y-3 sm:space-y-4"></div>
 
                 <!-- Accesos rápidos + resumen de cartera del asesor (datos reales del CRM) -->
                 <div id="resumen-asesor" class="staff-only grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-3 sm:gap-4">
@@ -9622,7 +9627,7 @@
             } catch (e) { console.warn('Resumen de cartera:', e); }
         }
         window.renderBienvenidaAsesor = renderBienvenidaAsesor;
-        window.addEventListener('load', () => setTimeout(() => renderBienvenidaAsesor(), 1200));
+        window.addEventListener('load', () => setTimeout(() => { renderBienvenidaAsesor(); if (window.HoyTeToca) HoyTeToca.cargar(); }, 1200));
 
         // Skeleton breve sobre la sección que se abre, para que el cambio no sea brusco
         function mostrarSkeletonSeccion(view) {
@@ -9851,6 +9856,7 @@
             const iniciarVista = () => {
             if (tokTab !== window.__tabTok) return; // el usuario ya cambió de sección
             if (targetId === 'view-resumen' && typeof renderBienvenidaAsesor === 'function') renderBienvenidaAsesor();
+            if (targetId === 'view-resumen' && window.HoyTeToca) HoyTeToca.cargar();
             if (targetId === 'view-agenda' && typeof inicializarAgenda === 'function') inicializarAgenda();
             if (targetId === 'view-exclusivas-maximus') {
                 if (typeof renderDescubre === 'function') renderDescubre();
