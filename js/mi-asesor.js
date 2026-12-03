@@ -27,6 +27,56 @@
         { id: 'cerrado',         nombre: 'Operación cerrada' }
     ];
 
+    // «Mi proceso»: qué pasa en cada etapa, qué hace el asesor y qué le toca al cliente.
+    // Según la operación del lead: compra, alquiler o venta (el cliente es el propietario).
+    const DOCS = {
+        compra: ['Cédula de identidad y RIF vigentes', 'Comprobante de fondos o referencia bancaria', 'Si compras a nombre de una empresa: acta constitutiva y RIF de la empresa'],
+        alquiler: ['Cédula de identidad y RIF vigentes', 'Constancia de trabajo o de ingresos', 'Referencias personales o bancarias', 'Datos del fiador, si el propietario lo pide'],
+        venta: ['Documento de propiedad registrado', 'Cédula de identidad y RIF de los propietarios', 'Ficha o cédula catastral', 'Solvencias de condominio y servicios']
+    };
+    const GUIAS = {
+        compra: {
+            nombres: { nuevo: 'Recibimos tu solicitud', contactado: 'Buscando opciones', visita_agendada: 'Visitas', en_negociacion: 'Oferta y negociación', en_tramite: 'Documentos y notaría', cerrado: 'Entrega de llaves' },
+            pasos: {
+                nuevo: ['Tu asesor revisa lo que buscas y te escribe en las próximas horas.', 'Ten claro tu presupuesto, la zona y el tipo de inmueble.'],
+                contactado: ['Tu asesor te prepara una selección de inmuebles que encajan contigo.', 'Revisa tus colecciones y marca «Me interesa» en los que quieras visitar.'],
+                visita_agendada: ['Tu asesor coordina las visitas con los propietarios.', 'Confirma cada visita y lleva tus preguntas: estado, servicios, condominio, papeles.'],
+                en_negociacion: ['Tu asesor presenta tu oferta y negocia precio y condiciones.', 'Ten listos los documentos de abajo para no perder el inmueble.'],
+                en_tramite: ['Tu asesor coordina la revisión de papeles y la cita de firma.', 'Entrega los documentos que te pidan y aparta la fecha de la firma.'],
+                cerrado: ['¡Felicidades por tu nuevo inmueble!', 'Cuéntale a tu asesor cómo te fue: tu opinión nos ayuda mucho.']
+            },
+            docsDesde: 'en_negociacion'
+        },
+        alquiler: {
+            nombres: { nuevo: 'Recibimos tu solicitud', contactado: 'Buscando opciones', visita_agendada: 'Visitas', en_negociacion: 'Aprobación del propietario', en_tramite: 'Contrato', cerrado: 'Mudanza' },
+            pasos: {
+                nuevo: ['Tu asesor revisa lo que buscas y te escribe en las próximas horas.', 'Ten claro tu presupuesto mensual, la zona y cuándo quieres mudarte.'],
+                contactado: ['Tu asesor te prepara opciones disponibles.', 'Revisa tus colecciones y marca «Me interesa» en las que quieras ver.'],
+                visita_agendada: ['Tu asesor coordina las visitas.', 'Confirma cada visita y pregunta por el depósito, los servicios y el condominio.'],
+                en_negociacion: ['Tu asesor presenta tu solicitud al propietario.', 'Envía los documentos de abajo: con eso el propietario decide.'],
+                en_tramite: ['Se prepara el contrato de arrendamiento.', 'Revisa el contrato y prepara el depósito y el primer mes.'],
+                cerrado: ['¡Listo para mudarte!', 'Cuéntale a tu asesor cómo te fue: tu opinión nos ayuda mucho.']
+            },
+            docsDesde: 'visita_agendada'
+        },
+        venta: {
+            nombres: { nuevo: 'Recibimos tu inmueble', contactado: 'Valoración y publicación', visita_agendada: 'Visitas de compradores', en_negociacion: 'Ofertas', en_tramite: 'Documentos y notaría', cerrado: 'Venta cerrada' },
+            pasos: {
+                nuevo: ['Tu asesor revisa los datos de tu inmueble y te contacta.', 'Ten a mano fotos recientes y los metros de construcción y terreno.'],
+                contactado: ['Tu asesor propone un precio según el mercado y publica tu inmueble.', 'Reúne los documentos de abajo: un inmueble con papeles al día se vende antes.'],
+                visita_agendada: ['Tu asesor lleva compradores interesados a ver tu inmueble.', 'Mantén el inmueble ordenado y avisa si cambia tu disponibilidad.'],
+                en_negociacion: ['Tu asesor te presenta las ofertas y negocia por ti.', 'Decide con tu asesor qué oferta aceptar.'],
+                en_tramite: ['Tu asesor coordina la revisión de papeles y la cita de firma.', 'Entrega los documentos que falten y aparta la fecha de la firma.'],
+                cerrado: ['¡Felicidades por tu venta!', 'Cuéntale a tu asesor cómo te fue: tu opinión nos ayuda mucho.']
+            },
+            docsDesde: 'contactado'
+        }
+    };
+    function tipoOperacion(lead) {
+        const op = String((lead && (lead.operacion || lead.tipo_operacion)) || 'compra').toLowerCase();
+        return op.includes('alquil') ? 'alquiler' : op.includes('venta') || op.includes('vender') ? 'venta' : 'compra';
+    }
+
     const esc = (v) => String(v == null ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -181,7 +231,7 @@
             </a>`;
     }
 
-    function pintarEstado(lead) {
+    function pintarEstado(lead, citas) {
         const el = $('mi-asesor-estado');
         if (!el) return;
         if (!lead) {
@@ -193,6 +243,8 @@
             return;
         }
         const idx = Math.max(0, ETAPAS.findIndex(e => e.id === lead.estatus));
+        const op = tipoOperacion(lead);
+        const guia = GUIAS[op];
         const interes = lead.inmueble_interes_titulo
             ? `<p class="text-xs text-gray-500 dark:text-gray-400 mb-3">Interés: <strong class="text-maximus-dark dark:text-white">${esc(lead.inmueble_interes_titulo)}</strong></p>` : '';
         el.innerHTML = interes + `<ol class="space-y-2.5">` + ETAPAS.map((e, i) => {
@@ -203,8 +255,27 @@
                     ? '<span class="w-6 h-6 rounded-full border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center"><span class="w-2 h-2 rounded-full bg-emerald-500"></span></span>'
                     : '<span class="w-6 h-6 rounded-full border-2 border-gray-200 dark:border-gray-700"></span>';
             const clase = actual ? 'font-bold text-maximus-dark dark:text-white' : (hecho ? 'text-gray-700 dark:text-gray-300' : 'text-gray-400');
-            return `<li class="flex items-center gap-3 text-sm ${clase}">${punto}<span>${esc(e.nombre)}</span>${actual ? '<span class="ml-auto text-[10px] font-bold uppercase text-emerald-700 bg-emerald-50 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-0.5 rounded-full">Ahora</span>' : ''}</li>`;
-        }).join('') + `</ol>`;
+            return `<li class="flex items-center gap-3 text-sm ${clase}">${punto}<span>${esc(guia.nombres[e.id] || e.nombre)}</span>${actual ? '<span class="ml-auto text-[10px] font-bold uppercase text-emerald-700 bg-emerald-50 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-0.5 rounded-full">Ahora</span>' : ''}</li>`;
+        }).join('') + `</ol>` + queSigue(lead, guia, ETAPAS[idx].id, idx, citas || []);
+    }
+
+    function queSigue(lead, guia, etapa, idx, citas) {
+        const [asesorHace, teToca] = guia.pasos[etapa] || [];
+        const desde = ETAPAS.findIndex(e => e.id === guia.docsDesde);
+        const docs = idx >= desde && etapa !== 'cerrado' ? DOCS[tipoOperacion(lead)] : [];
+        const prox = citas[0];
+        return `
+        <div class="mt-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 p-4 space-y-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Qué sigue</p>
+            ${asesorHace ? `<p class="text-sm text-gray-700 dark:text-gray-200 flex gap-2"><i class="ph-bold ph-user-circle text-emerald-600 mt-0.5"></i><span>${esc(asesorHace)}</span></p>` : ''}
+            ${teToca ? `<p class="text-sm font-semibold text-maximus-dark dark:text-white flex gap-2"><i class="ph-bold ph-hand-pointing text-emerald-600 mt-0.5"></i><span>${esc(teToca)}</span></p>` : ''}
+            ${prox && etapa !== 'cerrado' ? `<p class="text-sm text-gray-700 dark:text-gray-200 flex gap-2"><i class="ph-bold ph-calendar-check text-emerald-600 mt-0.5"></i><span>Próxima visita: <strong>${esc(fechaBonita(prox.fecha, String(prox.hora || '').slice(0, 5)))}</strong></span></p>` : ''}
+            ${docs.length ? `<div>
+                <p class="text-xs font-bold text-gray-600 dark:text-gray-300 mb-1.5">Ten listos estos documentos</p>
+                <ul class="space-y-1">${docs.map(d => `<li class="text-xs text-gray-600 dark:text-gray-300 flex gap-2"><i class="ph ph-file-text text-emerald-600"></i>${esc(d)}</li>`).join('')}</ul>
+                <p class="text-[11px] text-gray-400 mt-1.5">Tu asesor te confirmará la lista exacta para tu caso.</p>
+            </div>` : ''}
+        </div>`;
     }
 
     function pintarCitas(citas) {
@@ -269,7 +340,7 @@
             const [leads, citas, cols] = await Promise.all([leerLeads(email), leerCitas(email), leerColecciones(email)]);
             const lead = leads.find(l => l.estatus !== 'descartado') || leads[0] || null;
             pintarAsesor(await leerAsesor(lead), lead);
-            pintarEstado(lead);
+            pintarEstado(lead, citas);
             pintarCitas(citas);
             pintarColecciones(cols);
         } finally {
